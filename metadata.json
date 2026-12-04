@@ -1,0 +1,6 @@
+{
+  "name": "KMK St. Albertus — Portal Organisasi & Alumni",
+  "description": "Portal resmi informasi organisasi, profil kepengurusan, dokumentasi kegiatan, direktori alumni terintegrasi Excel, dan pendaftaran kepengurusan tahunan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
