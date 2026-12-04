@@ -25,7 +25,9 @@ export function ResilientImage({
 }: ResilientImageProps) {
   const [failed, setFailed] = useState(false);
 
-  if (!src || failed) {
+  const resolvedSrc = src?.startsWith('/src/assets/') ? `.${src}` : src;
+
+  if (!resolvedSrc || failed) {
     if (isPortrait) {
       return (
         <div
@@ -54,7 +56,7 @@ export function ResilientImage({
 
   return (
     <img
-      src={src}
+      src={resolvedSrc}
       alt={alt}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}

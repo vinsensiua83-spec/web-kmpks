@@ -30,6 +30,7 @@ import {
   parseExcelMembersFile,
   type ParsedExcelMemberRow,
 } from '../utils/excel';
+import { apiClient } from '../utils/apiClient';
 import { resizeImageToDataUrl } from '../utils/imageUpload';
 import { ResilientImage } from './ResilientImage';
 
@@ -145,18 +146,14 @@ export function AdminPage({
   const fetchAdminData = async (token: string) => {
     setLoadingData(true);
     try {
-      const res = await fetch('/api/admin/data', {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.status === 401) {
+      const payload = await apiClient.getAdminData(token);
+      setAdminData(payload);
+      setProfileForm(payload.orgProfile);
+    } catch (err) {
+      if (err instanceof Error && err.message === 'UNAUTHORIZED') {
         onLogout();
         return;
       }
-      if (!res.ok) throw new Error('Gagal memuat data admin.');
-      const payload = (await res.json()) as AdminDashboardPayload;
-      setAdminData(payload);
-      setProfileForm(payload.orgProfile);
-    } catch {
       notify('err', 'Gagal mengambil data panel admin.');
     } finally {
       setLoadingData(false);
@@ -184,21 +181,12 @@ export function AdminPage({
     }
     setAuthLoading(true);
     try {
-      const res = await fetch('/api/auth/setup', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setAuthError(data.error || 'Gagal menyimpan kata sandi admin.');
-        return;
-      }
+      const data = await apiClient.setupAdmin(password);
       setPassword('');
       setConfirmPassword('');
       onAuthSuccess(data.token);
-    } catch {
-      setAuthError('Gagal menghubungi server.');
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Gagal menyimpan kata sandi admin.');
     } finally {
       setAuthLoading(false);
     }
@@ -209,20 +197,11 @@ export function AdminPage({
     setAuthError(null);
     setAuthLoading(true);
     try {
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setAuthError(data.error || 'Login gagal.');
-        return;
-      }
+      const data = await apiClient.loginAdmin(password);
       setPassword('');
       onAuthSuccess(data.token);
-    } catch {
-      setAuthError('Gagal menghubungi server.');
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Login gagal.');
     } finally {
       setAuthLoading(false);
     }
@@ -293,29 +272,13 @@ export function AdminPage({
     if (!authToken) return;
     setSavingMember(true);
     try {
-      const url = editingMemberId
-        ? `/api/admin/members/${editingMemberId}`
-        : '/api/admin/members';
-      const method = editingMemberId ? 'PUT' : 'POST';
-      const res = await fetch(url, {
-        method,
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${authToken}`,
-        },
-        body: JSON.stringify(memberForm),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        notify('err', data.error || 'Gagal menyimpan data anggota.');
-        return;
-      }
+      await apiClient.saveMember(authToken, editingMemberId, memberForm);
       setMemberModalOpen(false);
       await fetchAdminData(authToken);
       await onPublicDataChanged();
       notify('ok', editingMemberId ? 'Data berhasil diperbarui.' : 'Data baru berhasil ditambahkan.');
-    } catch {
-      notify('err', 'Terjadi kesalahan saat menyimpan data.');
+    } catch (err) {
+      notify('err', err instanceof Error ? err.message : 'Terjadi kesalahan saat menyimpan data.');
     } finally {
       setSavingMember(false);
     }
@@ -324,11 +287,7 @@ export function AdminPage({
   const handleDeleteMember = async (id: string, nama: string) => {
     if (!authToken) return;
     try {
-      const res = await fetch(`/api/admin/members/${id}`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${authToken}` },
-      });
-      if (!res.ok) throw new Error();
+      await apiClient.deleteMember(authToken, id);
       await fetchAdminData(authToken);
       await onPublicDataChanged();
       notify('ok', `Data "${nama}" telah dihapus.`);
@@ -371,19 +330,7 @@ export function AdminPage({
     if (!authToken || !excelPreviewRows) return;
     setImportingExcel(true);
     try {
-      const res = await fetch('/api/admin/members/import', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${authToken}`,
-        },
-        body: JSON.stringify({ rows: excelPreviewRows }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        notify('err', data.error || 'Gagal mengimpor data Excel.');
-        return;
-      }
+      const data = await apiClient.importMembers(authToken, excelPreviewRows);
       setExcelPreviewRows(null);
       await fetchAdminData(authToken);
       await onPublicDataChanged();
@@ -391,8 +338,8 @@ export function AdminPage({
         'ok',
         `Sinkronisasi Excel berhasil: ${data.inserted} data ditambahkan, ${data.updated} data diperbarui.`
       );
-    } catch {
-      notify('err', 'Terjadi kesalahan saat mengimpor Excel.');
+    } catch (err) {
+      notify('err', err instanceof Error ? err.message : 'Terjadi kesalahan saat mengimpor Excel.');
     } finally {
       setImportingExcel(false);
     }
@@ -404,7 +351,8 @@ export function AdminPage({
       const res = await fetch('/api/admin/export/excel', {
         headers: { Authorization: `Bearer ${authToken}` },
       });
-      if (!res.ok) throw new Error();
+      const ct = res.headers.get('content-type') || '';
+      if (!res.ok || !ct.includes('spreadsheetml')) throw new Error();
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -417,7 +365,8 @@ export function AdminPage({
       notify('ok', 'Berkas Excel lengkap berhasil diunduh.');
     } catch {
       if (adminData) {
-        exportMembersToExcel(adminData.members);
+        await exportMembersToExcel(adminData.members);
+        notify('ok', 'Berkas Excel berhasil diunduh.');
       }
     }
   };
@@ -462,29 +411,13 @@ export function AdminPage({
     if (!authToken) return;
     setSavingActivity(true);
     try {
-      const url = editingActivityId
-        ? `/api/admin/activities/${editingActivityId}`
-        : '/api/admin/activities';
-      const method = editingActivityId ? 'PUT' : 'POST';
-      const res = await fetch(url, {
-        method,
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${authToken}`,
-        },
-        body: JSON.stringify(activityForm),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        notify('err', data.error || 'Gagal menyimpan kegiatan.');
-        return;
-      }
+      await apiClient.saveActivity(authToken, editingActivityId, activityForm);
       setActivityModalOpen(false);
       await fetchAdminData(authToken);
       await onPublicDataChanged();
       notify('ok', editingActivityId ? 'Kegiatan diperbarui.' : 'Kegiatan baru ditambahkan.');
-    } catch {
-      notify('err', 'Gagal menyimpan kegiatan.');
+    } catch (err) {
+      notify('err', err instanceof Error ? err.message : 'Gagal menyimpan kegiatan.');
     } finally {
       setSavingActivity(false);
     }
@@ -493,11 +426,7 @@ export function AdminPage({
   const handleDeleteActivity = async (id: string, judul: string) => {
     if (!authToken) return;
     try {
-      const res = await fetch(`/api/admin/activities/${id}`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${authToken}` },
-      });
-      if (!res.ok) throw new Error();
+      await apiClient.deleteActivity(authToken, id);
       await fetchAdminData(authToken);
       await onPublicDataChanged();
       notify('ok', `Kegiatan "${judul}" telah dihapus.`);
@@ -511,15 +440,7 @@ export function AdminPage({
     if (!authToken) return;
     setSavingProfile(true);
     try {
-      const res = await fetch('/api/admin/profile', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${authToken}`,
-        },
-        body: JSON.stringify(nextProfile),
-      });
-      if (!res.ok) throw new Error();
+      await apiClient.saveProfile(authToken, nextProfile);
       await fetchAdminData(authToken);
       await onPublicDataChanged();
       notify('ok', 'Pengaturan organisasi & pendaftaran berhasil disimpan.');
@@ -543,15 +464,7 @@ export function AdminPage({
   ) => {
     if (!authToken) return;
     try {
-      const res = await fetch(`/api/admin/registrations/${id}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${authToken}`,
-        },
-        body: JSON.stringify({ statusSeleksi }),
-      });
-      if (!res.ok) throw new Error();
+      await apiClient.updateRegistrationStatus(authToken, id, statusSeleksi);
       await fetchAdminData(authToken);
       notify('ok', `Status pendaftar diubah menjadi ${statusSeleksi}.`);
     } catch {
@@ -565,15 +478,7 @@ export function AdminPage({
       reg.pilihanDivisi.toLowerCase().includes(d.key.toLowerCase())
     )?.key || 'Kerohanian';
     try {
-      const res = await fetch(`/api/admin/registrations/${reg.id}/promote`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${authToken}`,
-        },
-        body: JSON.stringify({ divisi: mappedDivisi, jabatan: 'Anggota 1' }),
-      });
-      if (!res.ok) throw new Error();
+      await apiClient.promoteRegistration(authToken, reg, mappedDivisi);
       await fetchAdminData(authToken);
       await onPublicDataChanged();
       notify('ok', `${reg.nama} diterima dan masuk ke daftar Pengurus Aktif (${mappedDivisi}).`);

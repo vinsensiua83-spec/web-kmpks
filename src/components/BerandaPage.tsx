@@ -8,6 +8,7 @@ import type {
 } from '../types';
 import type { ActivePage } from './Navbar';
 import { ResilientImage } from './ResilientImage';
+import { apiClient } from '../utils/apiClient';
 
 interface BerandaPageProps {
   orgProfile: OrgProfile;
@@ -92,16 +93,7 @@ export function BerandaPage({
     setSubmitSuccess(null);
     setSubmitting(true);
     try {
-      const res = await fetch('/api/public/registrations', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(regForm),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setSubmitError(data.error || 'Gagal mengirim pendaftaran.');
-        return;
-      }
+      await apiClient.submitRegistration(regForm);
       setSubmitSuccess(
         'Pendaftaran Anda telah tercatat. Tim pengurus akan menghubungi Anda melalui WhatsApp atau Instagram.'
       );
@@ -120,8 +112,10 @@ export function BerandaPage({
         pilihanDivisi: DIVISION_CHOICES[1],
         motivasi: '',
       });
-    } catch {
-      setSubmitError('Terjadi gangguan koneksi saat mengirim pendaftaran.');
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error ? err.message : 'Terjadi gangguan koneksi saat mengirim pendaftaran.'
+      );
     } finally {
       setSubmitting(false);
     }

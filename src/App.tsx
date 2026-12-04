@@ -5,6 +5,7 @@ import { KegiatanPage } from './components/KegiatanPage';
 import { Navbar, type ActivePage } from './components/Navbar';
 import { ProfilPage } from './components/ProfilPage';
 import type { AuthStatusPayload, PublicBootstrapPayload } from './types';
+import { apiClient } from './utils/apiClient';
 
 export default function App() {
   const [activePage, setActivePage] = useState<ActivePage>('beranda');
@@ -22,9 +23,7 @@ export default function App() {
 
   const fetchPublicData = useCallback(async () => {
     try {
-      const res = await fetch('/api/public/bootstrap');
-      if (!res.ok) throw new Error('Gagal memuat portal.');
-      const payload = (await res.json()) as PublicBootstrapPayload;
+      const payload = await apiClient.getPublicBootstrap();
       setPublicData(payload);
       setLoadError(null);
     } catch {
@@ -36,11 +35,7 @@ export default function App() {
 
   const fetchAuthStatus = useCallback(async (token: string | null) => {
     try {
-      const res = await fetch('/api/auth/status', {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
-      if (!res.ok) return;
-      const status = (await res.json()) as AuthStatusPayload;
+      const status = await apiClient.getAuthStatus(token);
       setAuthStatus(status);
       if (token && !status.authenticated) {
         setAuthToken(null);
