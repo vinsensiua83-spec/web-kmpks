@@ -25,7 +25,8 @@ export function ResilientImage({
 }: ResilientImageProps) {
   const [failed, setFailed] = useState(false);
 
-  const resolvedSrc = src?.startsWith('/src/assets/') ? `.${src}` : src;
+  const resolvedSrc =
+    src?.startsWith('/src/assets/') || src?.startsWith('/assets/') ? `.${src}` : src;
 
   if (!resolvedSrc || failed) {
     if (isPortrait) {

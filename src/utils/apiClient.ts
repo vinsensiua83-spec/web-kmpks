@@ -93,34 +93,14 @@ export const apiClient = {
       if (!res.ok) throw new Error('Gagal memeriksa status auth');
       return (await res.json()) as AuthStatusPayload;
     }
-    const store = loadStaticStore();
+    const hasBuildHash = Boolean(
+      import.meta.env.VITE_ADMIN_HASH && import.meta.env.VITE_ADMIN_SALT
+    );
     return {
-      needsSetup: !store.adminCredential,
+      configured: hasBuildHash,
       authenticated: Boolean(token),
-      envConfigured: false,
+      envConfigured: hasBuildHash,
     };
-  },
-
-  async setupAdmin(password: string): Promise<{ token: string }> {
-    if (await isServerBackendAvailable()) {
-      const res = await fetch('/api/auth/setup', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Gagal menyimpan kata sandi admin.');
-      return data as { token: string };
-    }
-    const store = loadStaticStore();
-    if (store.adminCredential) {
-      throw new Error('Kata sandi admin sudah dikonfigurasi.');
-    }
-    const salt = randomHex(16);
-    const hash = await sha256Hex(`${salt}:${password}`);
-    store.adminCredential = { salt, hash };
-    saveStaticStore(store);
-    return { token: `static-${randomHex(24)}` };
   },
 
   async loginAdmin(password: string): Promise<{ token: string }> {
@@ -134,12 +114,15 @@ export const apiClient = {
       if (!res.ok) throw new Error(data.error || 'Kata sandi admin salah.');
       return data as { token: string };
     }
-    const store = loadStaticStore();
-    if (!store.adminCredential) {
-      throw new Error('Silakan buat kata sandi admin terlebih dahulu.');
+    const salt = String(import.meta.env.VITE_ADMIN_SALT || '');
+    const expectedHash = String(import.meta.env.VITE_ADMIN_HASH || '');
+    if (!salt || !expectedHash) {
+      throw new Error(
+        'Kata sandi admin belum diatur pada GitHub Repository Secrets (ADMIN_PASSCODE).'
+      );
     }
-    const attempt = await sha256Hex(`${store.adminCredential.salt}:${password}`);
-    if (attempt !== store.adminCredential.hash) {
+    const attempt = await sha256Hex(`${salt}:${password.trim()}`);
+    if (attempt !== expectedHash) {
       throw new Error('Kata sandi admin salah.');
     }
     return { token: `static-${randomHex(24)}` };

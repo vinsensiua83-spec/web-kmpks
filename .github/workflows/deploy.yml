@@ -29,6 +29,20 @@ jobs:
       - name: Install dependencies
         run: npm install --legacy-peer-deps
 
+      - name: Prepare static admin auth hash
+        env:
+          ADMIN_PASSCODE: ${{ secrets.ADMIN_PASSCODE }}
+        run: |
+          if [ -n "$ADMIN_PASSCODE" ]; then
+            node -e '
+              const crypto = require("crypto");
+              const fs = require("fs");
+              const salt = crypto.randomBytes(16).toString("hex");
+              const hash = crypto.createHash("sha256").update(salt + ":" + process.env.ADMIN_PASSCODE.trim()).digest("hex");
+              fs.appendFileSync(process.env.GITHUB_ENV, "VITE_ADMIN_SALT=" + salt + "\nVITE_ADMIN_HASH=" + hash + "\n");
+            '
+          fi
+
       - name: Build static site
         run: npm run build
 

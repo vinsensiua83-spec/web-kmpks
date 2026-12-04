@@ -2,30 +2,32 @@ import type { ActivityItem, MemberRecord, OrgProfile } from '../types';
 
 export function createSeedOrgProfile(): OrgProfile {
   return {
-    name: 'KMK St. Albertus',
-    fullName: 'Keluarga Mahasiswa Katolik St. Albertus',
-    tagline: 'Bertumbuh dalam Iman, Persaudaraan, dan Pengabdian Nyata',
+    name: 'KMPKS',
+    fullName: 'KMPKS (Keluarga Mahasiswa/i dan Pelajar Katolik Sumatera bagian Selatan)',
+    tagline:
+      'Wadah Pembinaan Iman, Persaudaraan, dan Pengabdian Mahasiswa/i serta Pelajar Katolik Sumatera Bagian Selatan di Yogyakarta',
+    logoUrl: '/assets/aistudio/avatars-1yS58tJO1nms08tq-Lfk1bA-t1080x1080.jpg_e071b30e.jpeg',
     background:
-      'Berdiri sejak tahun 2012, Keluarga Mahasiswa Katolik (KMK) St. Albertus merupakan wadah pembinaan iman, pengembangan kepemimpinan, dan solidaritas sosial bagi mahasiswa serta kaum muda lintas paroki. Berakar pada semangat pelayanan dan persaudaraan, organisasi ini menjembatani generasi pengurus aktif bersama jaringan alumni untuk terus menghadirkan karya nyata di kampus, gereja, dan masyarakat.',
+      'KMPKS (Keluarga Mahasiswa/i dan Pelajar Katolik Sumatera bagian Selatan) Yogyakarta merupakan komunitas kekeluargaan bagi mahasiswa/i dan pelajar Katolik asal wilayah Sumatera bagian Selatan (Sumatera Selatan, Lampung, Jambi, Bengkulu, dan Kepulauan Bangka Belitung) yang sedang menempuh pendidikan di Yogyakarta. Berakar pada semangat kasih, iman Katolik, dan persaudaraan perantauan, KMPKS mempertemukan anggota aktif, pengurus, dan alumni lintas angkatan dalam karya nyata bagi gereja dan masyarakat.',
     vision:
-      'Menjadi komunitas mahasiswa dan pemuda Katolik yang berkarakter tangguh, berakar kuat pada iman, serta berdampak nyata bagi sesama dan gereja.',
+      'Menjadi komunitas mahasiswa/i dan pelajar Katolik Sumatera bagian Selatan yang berakar kuat pada iman, guyub dalam persaudaraan, dan berdampak nyata bagi gereja serta masyarakat.',
     missions: [
-      'Menyelenggarakan pembinaan kerohanian yang relevan dan mendalam bagi anggota aktif.',
+      'Menyelenggarakan pembinaan kerohanian yang relevan dan mempererat kehidupan menggereja anggota.',
       'Mengembangkan kepemimpinan kader melalui tata kelola divisi yang kolaboratif dan transparan.',
-      'Mempererat jejaring alumni lintas angkatan dan kolaborasi lintas paroki.',
-      'Menggerakkan aksi sosial kemasyarakatan yang berkelanjutan.',
+      'Mempererat jejaring alumni lintas angkatan dan persaudaraan asal paroki se-Sumbagsel di Yogyakarta.',
+      'Menggerakkan aksi sosial, pengembangan minat bakat, dan pelayanan kemasyarakatan yang berkelanjutan.',
     ],
-    kabinetName: 'Pengurus Periode 2025/2026 — Kabinet Cahaya Pelayanan',
+    kabinetName: 'Pengurus KMPKS Periode 2025/2026',
     kabinetPhotoUrl: '/src/assets/images/pengurus_kabinet_group_1796380848012.jpg',
     heroPhotoUrl: '/src/assets/images/hero_community_gathering_1796380846733.jpg',
-    address: 'Jl. Kesehatan No. 14, Sekip, Sleman, DI Yogyakarta 55281',
-    email: 'sekretariat@kmkalbertus.or.id',
-    instagram: '@kmk.stalbertus',
+    address: 'Sekretariat KMPKS Yogyakarta, DI Yogyakarta',
+    email: 'sekretariat@kmpks-yogyakarta.or.id',
+    instagram: '@kmpks.yogyakarta',
     registrationOpen: true,
-    registrationTitle: 'Open Recruitment Kepengurusan Tahunan 2026/2027',
+    registrationTitle: 'Open Recruitment Kepengurusan Tahunan KMPKS 2026/2027',
     registrationPeriod: '1 Desember – 20 Desember 2026',
     registrationInfo:
-      'Terbuka bagi seluruh anggota muda dan mahasiswa Katolik yang siap bertumbuh serta melayani di divisi PI, Kerohanian, PDD, USDA, Minbat, maupun HIE.',
+      'Terbuka bagi seluruh mahasiswa/i dan pelajar Katolik asal Sumatera bagian Selatan di Yogyakarta yang siap bertumbuh serta melayani di divisi PI, Kerohanian, PDD, USDA, Minbat, maupun HIE.',
   };
 }
 

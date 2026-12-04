@@ -85,6 +85,7 @@ export interface OrgProfile {
   name: string;
   fullName: string;
   tagline: string;
+  logoUrl: string;
   background: string;
   vision: string;
   missions: string[];
@@ -188,7 +189,7 @@ export interface AdminDashboardPayload {
 }
 
 export interface AuthStatusPayload {
-  needsSetup: boolean;
+  configured: boolean;
   authenticated: boolean;
   envConfigured: boolean;
 }

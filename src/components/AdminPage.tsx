@@ -102,7 +102,6 @@ export function AdminPage({
   onPublicDataChanged,
 }: AdminPageProps) {
   const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
 
@@ -167,30 +166,6 @@ export function AdminPage({
       setAdminData(null);
     }
   }, [authToken]);
-
-  const handleSetupSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    setAuthError(null);
-    if (password.length < 6) {
-      setAuthError('Kata sandi minimal 6 karakter.');
-      return;
-    }
-    if (password !== confirmPassword) {
-      setAuthError('Konfirmasi kata sandi tidak cocok.');
-      return;
-    }
-    setAuthLoading(true);
-    try {
-      const data = await apiClient.setupAdmin(password);
-      setPassword('');
-      setConfirmPassword('');
-      onAuthSuccess(data.token);
-    } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Gagal menyimpan kata sandi admin.');
-    } finally {
-      setAuthLoading(false);
-    }
-  };
 
   const handleLoginSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -487,7 +462,7 @@ export function AdminPage({
     }
   };
 
-  // RENDER LOGIN / FIRST-RUN SETUP GATE IF UNAUTHENTICATED
+  // RENDER PRESET ADMIN LOGIN GATE IF UNAUTHENTICATED
   if (!authToken) {
     return (
       <div className="max-w-md mx-auto px-4 py-14 md:py-24">
@@ -496,100 +471,50 @@ export function AdminPage({
             <Lock className="w-5 h-5" />
           </div>
 
-          {authStatus.needsSetup ? (
-            <>
-              <h1 className="font-serif text-2xl font-semibold text-zinc-900 mb-2">
-                Aktivasi Portal Admin
-              </h1>
-              <p className="text-sm text-zinc-600 leading-relaxed mb-6">
-                Buat kata sandi admin pertama kali untuk mengamankan pengelolaan data alumni,
-                pengurus, kegiatan, dan sinkronisasi Excel.
-              </p>
+          <h1 className="font-serif text-2xl font-semibold text-zinc-900 mb-2">
+            Login Portal Admin
+          </h1>
+          <p className="text-sm text-zinc-600 leading-relaxed mb-6">
+            Masukkan kata sandi admin KMPKS yang sudah ditetapkan untuk mengelola data lengkap
+            anggota/alumni, kepengurusan, kegiatan, dan sinkronisasi Excel.
+          </p>
 
-              {authError && (
-                <div className="mb-4 p-3 rounded-lg border border-red-300 bg-red-50 text-red-800 text-xs font-medium">
-                  {authError}
-                </div>
-              )}
-
-              <form onSubmit={handleSetupSubmit} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
-                    Kata Sandi Admin Baru
-                  </label>
-                  <input
-                    required
-                    type="password"
-                    minLength={6}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Minimal 6 karakter"
-                    className="w-full px-3.5 py-2.5 text-sm border border-zinc-300 rounded-lg focus:border-[#1E3A8A] focus:outline-none min-h-[44px]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
-                    Ulangi Kata Sandi
-                  </label>
-                  <input
-                    required
-                    type="password"
-                    minLength={6}
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Ulangi kata sandi"
-                    className="w-full px-3.5 py-2.5 text-sm border border-zinc-300 rounded-lg focus:border-[#1E3A8A] focus:outline-none min-h-[44px]"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  disabled={authLoading}
-                  className="w-full py-3 rounded-lg bg-[#1E3A8A] text-white text-sm font-semibold hover:bg-[#172E6E] disabled:opacity-60 transition-colors min-h-[44px]"
-                >
-                  {authLoading ? 'Menyimpan...' : 'Simpan & Masuk Dashboard'}
-                </button>
-              </form>
-            </>
-          ) : (
-            <>
-              <h1 className="font-serif text-2xl font-semibold text-zinc-900 mb-2">
-                Login Portal Admin
-              </h1>
-              <p className="text-sm text-zinc-600 leading-relaxed mb-6">
-                Masuk untuk melihat data pribadi anggota/alumni secara lengkap, mengedit
-                kepengurusan, menghubungkan Excel, dan mengatur pendaftaran tahunan.
-              </p>
-
-              {authError && (
-                <div className="mb-4 p-3 rounded-lg border border-red-300 bg-red-50 text-red-800 text-xs font-medium">
-                  {authError}
-                </div>
-              )}
-
-              <form onSubmit={handleLoginSubmit} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
-                    Kata Sandi Admin
-                  </label>
-                  <input
-                    required
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Masukkan kata sandi admin"
-                    className="w-full px-3.5 py-2.5 text-sm border border-zinc-300 rounded-lg focus:border-[#1E3A8A] focus:outline-none min-h-[44px]"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  disabled={authLoading}
-                  className="w-full py-3 rounded-lg bg-[#1E3A8A] text-white text-sm font-semibold hover:bg-[#172E6E] disabled:opacity-60 transition-colors min-h-[44px]"
-                >
-                  {authLoading ? 'Memverifikasi...' : 'Masuk Portal Admin'}
-                </button>
-              </form>
-            </>
+          {!authStatus.configured && (
+            <div className="mb-4 p-3.5 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 text-xs leading-relaxed">
+              Kata sandi admin belum diatur pada environment server (<code>ADMIN_PASSCODE</code>).
+              Tambahkan variabel rahasia <code>ADMIN_PASSCODE</code> melalui Secrets AI Studio atau
+              GitHub Repository Secrets, lalu muat ulang aplikasi.
+            </div>
           )}
+
+          {authError && (
+            <div className="mb-4 p-3 rounded-lg border border-red-300 bg-red-50 text-red-800 text-xs font-medium">
+              {authError}
+            </div>
+          )}
+
+          <form onSubmit={handleLoginSubmit} className="space-y-4">
+            <div>
+              <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
+                Kata Sandi Admin
+              </label>
+              <input
+                required
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Masukkan kata sandi admin"
+                className="w-full px-3.5 py-2.5 text-sm border border-zinc-300 rounded-lg focus:border-[#1E3A8A] focus:outline-none min-h-[44px]"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={authLoading}
+              className="w-full py-3 rounded-lg bg-[#1E3A8A] text-white text-sm font-semibold hover:bg-[#172E6E] disabled:opacity-60 transition-colors min-h-[44px]"
+            >
+              {authLoading ? 'Memverifikasi...' : 'Masuk Portal Admin'}
+            </button>
+          </form>
         </div>
       </div>
     );
@@ -1209,6 +1134,17 @@ export function AdminPage({
                   type="text"
                   value={profileForm.fullName}
                   onChange={(e) => setProfileForm({ ...profileForm, fullName: e.target.value })}
+                  className="w-full px-3.5 py-2 text-sm border border-zinc-300 rounded-lg"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-semibold text-zinc-700 mb-1">
+                  URL Logo Organisasi
+                </label>
+                <input
+                  type="text"
+                  value={profileForm.logoUrl}
+                  onChange={(e) => setProfileForm({ ...profileForm, logoUrl: e.target.value })}
                   className="w-full px-3.5 py-2 text-sm border border-zinc-300 rounded-lg"
                 />
               </div>

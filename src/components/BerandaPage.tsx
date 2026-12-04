@@ -127,10 +127,28 @@ export function BerandaPage({
       <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-14 md:pt-14 md:pb-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
           <div className="lg:col-span-6 flex flex-col justify-center">
-            <p className="text-xs font-medium tracking-wider uppercase text-[#9A6B2F] mb-3">
-              Portal Resmi Organisasi
-            </p>
-            <h1 className="font-serif text-[clamp(2.25rem,4vw,3.5rem)] leading-[1.12] font-semibold tracking-tight text-zinc-900 mb-5">
+            <div className="flex items-center gap-4 mb-5">
+              {orgProfile.logoUrl && (
+                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border border-zinc-200 bg-white p-1 shrink-0">
+                  <ResilientImage
+                    src={orgProfile.logoUrl}
+                    alt={`Logo ${orgProfile.name}`}
+                    className="w-full h-full object-contain rounded-full"
+                    fallbackLabel={orgProfile.name}
+                    isPortrait
+                  />
+                </div>
+              )}
+              <div>
+                <p className="text-xs font-medium tracking-wider uppercase text-[#9A6B2F]">
+                  Portal Resmi Organisasi · Yogyakarta
+                </p>
+                <p className="font-serif text-xl sm:text-2xl font-semibold text-[#1E3A8A]">
+                  {orgProfile.name}
+                </p>
+              </div>
+            </div>
+            <h1 className="font-serif text-[clamp(2rem,3.6vw,3.1rem)] leading-[1.14] font-semibold tracking-tight text-zinc-900 mb-5">
               {orgProfile.fullName}
             </h1>
             <p className="text-base sm:text-lg text-zinc-600 leading-relaxed max-w-xl mb-8">

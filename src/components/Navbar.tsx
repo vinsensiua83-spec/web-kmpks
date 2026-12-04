@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import { ResilientImage } from './ResilientImage';
 
 export type ActivePage = 'beranda' | 'profil' | 'kegiatan' | 'admin';
 
 interface NavbarProps {
   orgName: string;
+  logoUrl?: string;
   activePage: ActivePage;
   isAdminAuthenticated: boolean;
   onNavigate: (page: ActivePage, sectionId?: string) => void;
@@ -12,6 +14,7 @@ interface NavbarProps {
 
 export function Navbar({
   orgName,
+  logoUrl,
   activePage,
   isAdminAuthenticated,
   onNavigate,
@@ -26,13 +29,24 @@ export function Navbar({
   return (
     <header className="sticky top-0 z-40 bg-[#F9F8F5]/95 backdrop-blur-sm border-b border-zinc-200/80">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
-        {/* Zone 1: Single-line Brand Wordmark */}
+        {/* Zone 1: Single-line Brand Wordmark + Logo */}
         <button
           type="button"
           onClick={() => handleNav('beranda')}
-          className="font-serif text-lg sm:text-xl font-semibold tracking-tight text-zinc-900 whitespace-nowrap shrink-0 text-left hover:text-[#1E3A8A] transition-colors"
+          className="inline-flex items-center gap-2.5 font-serif text-lg sm:text-xl font-semibold tracking-tight text-zinc-900 whitespace-nowrap shrink-0 text-left hover:text-[#1E3A8A] transition-colors"
         >
-          {orgName}
+          {logoUrl && (
+            <span className="w-9 h-9 rounded-full overflow-hidden border border-zinc-200 bg-white shrink-0">
+              <ResilientImage
+                src={logoUrl}
+                alt={`Logo ${orgName}`}
+                className="w-full h-full object-cover"
+                fallbackLabel={orgName}
+                isPortrait
+              />
+            </span>
+          )}
+          <span>{orgName}</span>
         </button>
 
         {/* Zone 2: Clean Single-Line Nav Links (Desktop) */}
